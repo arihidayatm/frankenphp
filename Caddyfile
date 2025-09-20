@@ -1,0 +1,56 @@
+{
+	# Enable FrankenPHP globally
+	frankenphp
+
+	# Disable automatic HTTP->HTTPS (prevents binding to :80)
+	auto_https off
+
+	# Enable verbose debug logs to diagnose TLS handshake errors
+	debug
+}
+
+# plain HTTP for debugging (no TLS)
+http://localhost:8080 {
+	root * /home/mahdev/laravel-projects/frankenphp/public
+	encode zstd br gzip
+	file_server
+	php_server
+
+	# If requested file not found, serve index.php (Laravel front controller)
+	@notFile {
+		not file
+	}
+	rewrite @notFile /index.php
+
+	# (optional) Better logs for troubleshooting
+	log {
+		# output to stdout — jangan pakai `format single_field` yang tidak tersedia
+		output stdout
+	}
+}
+
+# HTTPS site on non-privileged port
+localhost:8443 {
+	# pakai cert yang dibuat manual
+	tls /home/mahdev/laravel-projects/frankenphp/certs/localhost.crt /home/mahdev/laravel-projects/frankenphp/certs/localhost.key
+
+	root * /home/mahdev/laravel-projects/frankenphp/public
+
+	encode zstd br gzip
+	file_server
+
+	# Let FrankenPHP handle PHP
+	php_server
+
+	# If requested file not found, serve index.php (Laravel front controller)
+	@notFile {
+		not file
+	}
+	rewrite @notFile /index.php
+
+	# (optional) Better logs for troubleshooting
+	log {
+		# output to stdout — jangan pakai `format single_field` yang tidak tersedia
+		output stdout
+	}
+}
